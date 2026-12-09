@@ -29,9 +29,16 @@
    '<div class="bk-dots" aria-hidden="true"><i></i><i></i><i></i></div>'+
    '<div class="bk-body"></div></div>';
   document.getElementById(C.mount||'bk-mount').appendChild(root);
-  var body=$(".bk-body",root),box=$(".bk-box",root),dots=root.querySelectorAll(".bk-dots i");
+  var body=$(".bk-body",root);var _r0=render;render=function(){_r0();fitSel(document.getElementById("bk-svc"))},box=$(".bk-box",root),dots=root.querySelectorAll(".bk-dots i");
   render();
   var lastFocus=null;
+
+  /* na uskom ekranu smanji slova u padajućem meniju da ceo naziv i cena stanu */
+  function fitSel(s){if(!s)return;s.style.fontSize="";var size=16.5;
+    var c=document.createElement("canvas").getContext("2d");c.font=size+"px Jost, sans-serif";
+    var avail=s.clientWidth-16-54,tw=c.measureText(s.options[s.selectedIndex].text).width;
+    if(tw>avail){size=Math.max(12.5,size*avail/tw);s.style.fontSize=size.toFixed(1)+"px"}}
+  window.addEventListener("resize",function(){fitSel(document.getElementById("bk-svc"))});
 
   function isClosed(d){return (C.closed||[0]).indexOf(d.getDay())>-1}
   function slotsFor(d){
@@ -97,7 +104,7 @@
      '<div class="bk-demobox"><b>Ovo je samo demo.</b> Termin nije zakazan i nijedna poruka nije poslata. Na pravom sajtu ovde bi stigla potvrda i vlasnica bi dobila obaveštenje.</div>'+
      '<div class="bk-act"><button type="button" class="bk-go" data-again>Zakaži novi termin</button></div></div>';
   }
-  root.addEventListener("change",function(e){if(e.target.id==="bk-svc"){st.svc=e.target.value||null;render();var s=document.getElementById("bk-svc");if(s)s.focus({preventScroll:true})}});
+  root.addEventListener("change",function(e){if(e.target.id==="bk-svc"){st.svc=e.target.value||null;render();var s=document.getElementById("bk-svc");if(s){fitSel(s);s.focus({preventScroll:true})}}});
   root.addEventListener("click",function(e){
     var t=e.target.closest("button");if(!t)return;
     if(t.dataset.nav){var v=new Date(st.view.getFullYear(),st.view.getMonth()+ +t.dataset.nav,1),a=new Date(today.getFullYear(),today.getMonth(),1),z=new Date(today.getFullYear(),today.getMonth()+2,1);if(v>=a&&v<=z){st.view=v;render()}}
